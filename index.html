@@ -1,0 +1,328 @@
+<!doctype html>
+<html lang="zh-Hant-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>布甸小工具箱｜實用小工具網站</title>
+<meta name="description" content="免費、免安裝、喺瀏覽器直接用嘅實用小工具：文字統計、密碼產生器、單位換算、BMI、日期計算、JSON 格式化等等。">
+<style>
+:root{--bg:#fff7e8;--card:#ffffff;--text:#2b2118;--muted:#7a6a5c;--accent:#e8890c;--accent2:#ffb84d;--border:#f0ddc2;--ok:#1a7f37;--err:#c0392b;--radius:18px}
+@media(prefers-color-scheme:dark){:root{--bg:#1d1712;--card:#2a211a;--text:#f5ead9;--muted:#c2ae97;--border:#4a3828}}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"PingFang HK","Microsoft JhengHei",sans-serif;background:var(--bg);color:var(--text);line-height:1.55}
+header{padding:48px 20px 24px;text-align:center}
+header .logo{font-size:52px}h1{margin:8px 0 6px;font-size:clamp(28px,5vw,42px)}
+header p{color:var(--muted);margin:0 auto 20px;max-width:560px}
+.search{max-width:520px;margin:0 auto;display:flex;gap:8px}
+input,textarea,select,button{font:inherit;color:inherit}
+input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--card)}
+textarea{min-height:96px;resize:vertical}
+button{padding:9px 16px;border:0;border-radius:12px;background:var(--accent);color:#fff;cursor:pointer;font-weight:600}
+button:hover{background:#cf7606}button.secondary{background:var(--card);color:var(--text);border:1px solid var(--border)}
+main{max-width:1100px;margin:0 auto;padding:16px 20px 48px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:20px;box-shadow:0 4px 18px rgba(120,72,0,.06)}
+.card h2{margin:0 0 4px;font-size:20px}.card .desc{color:var(--muted);font-size:14px;margin:0 0 14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1}.row button{flex:0 0 auto}
+label{font-size:14px;color:var(--muted);display:block;margin:10px 0 4px}
+.result{margin-top:12px;padding:12px;border-radius:12px;background:var(--bg);word-break:break-all;white-space:pre-wrap;min-height:24px}
+.result:empty{display:none}.ok{color:var(--ok)}.err{color:var(--err)}
+.big{font-size:40px;font-weight:800;text-align:center;letter-spacing:2px}
+.swatch{height:56px;border-radius:12px;border:1px solid var(--border);margin-top:10px}
+ul.todo{list-style:none;padding:0;margin:12px 0 0}ul.todo li{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border)}
+ul.todo li span{flex:1}ul.todo li.done span{text-decoration:line-through;color:var(--muted)}
+footer{text-align:center;color:var(--muted);padding:24px;font-size:14px}
+.hidden{display:none!important}.check{width:auto}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo" aria-hidden="true">🍮</div>
+  <h1>布甸小工具箱</h1>
+  <p>實用小工具，一頁搞掂。所有運算都喺你部裝置嘅瀏覽器入面完成，唔會上傳你輸入嘅資料。</p>
+  <div class="search"><input id="search" type="search" placeholder="搜尋工具，例如：密碼、BMI、日期…" aria-label="搜尋工具"></div>
+</header>
+<main><div class="grid" id="grid">
+
+<section class="card" data-keywords="文字 統計 字數 大小寫 text count">
+  <h2>✍️ 文字統計</h2><p class="desc">即時計算字元、字數同行數，仲可以轉大小寫。</p>
+  <textarea id="textInput" placeholder="喺度貼上文字…"></textarea>
+  <div class="result" id="textResult"></div>
+  <div class="row" style="margin-top:10px">
+    <button class="secondary" onclick="transformText('upper')">全大寫</button>
+    <button class="secondary" onclick="transformText('lower')">全小寫</button>
+    <button onclick="copyText('textInput')">複製</button>
+  </div>
+</section>
+
+<section class="card" data-keywords="密碼 產生器 password 隨機 安全">
+  <h2>🔐 密碼產生器</h2><p class="desc">用瀏覽器嘅加密隨機數產生強密碼。</p>
+  <label>長度：<span id="pwLenLabel">16</span></label>
+  <input id="pwLen" type="range" min="8" max="64" value="16">
+  <div class="row">
+    <label><input class="check" type="checkbox" id="pwUpper" checked> 大寫</label>
+    <label><input class="check" type="checkbox" id="pwNum" checked> 數字</label>
+    <label><input class="check" type="checkbox" id="pwSym" checked> 符號</label>
+  </div>
+  <div class="result" id="pwResult"></div>
+  <div class="row" style="margin-top:10px"><button onclick="genPassword()">產生密碼</button><button class="secondary" onclick="copyText('pwResult',true)">複製</button></div>
+</section>
+
+<section class="card" data-keywords="單位 換算 長度 重量 溫度 unit convert">
+  <h2>📏 單位換算</h2><p class="desc">長度、重量同溫度即時換算。</p>
+  <label>數值</label><input id="unitValue" type="number" value="1" step="any">
+  <label>由</label><select id="unitFrom"></select>
+  <label>換算成</label><select id="unitTo"></select>
+  <div class="result" id="unitResult"></div>
+</section>
+
+<section class="card" data-keywords="BMI 身高 體重 健康">
+  <h2>⚖️ BMI 計算</h2><p class="desc">輸入身高同體重，計算身體質量指數。</p>
+  <div class="row"><div><label>身高 (cm)</label><input id="bmiH" type="number" placeholder="170"></div>
+  <div><label>體重 (kg)</label><input id="bmiW" type="number" placeholder="65"></div></div>
+  <div class="result" id="bmiResult"></div>
+</section>
+
+<section class="card" data-keywords="百分比 折扣 減價 percent discount">
+  <h2>🏷️ 折扣計算</h2><p class="desc">計下打折之後要畀幾多，慳咗幾多。</p>
+  <div class="row"><div><label>原價 ($)</label><input id="discPrice" type="number" placeholder="1000"></div>
+  <div><label>折扣 (%)</label><input id="discPct" type="number" placeholder="20"></div></div>
+  <div class="result" id="discResult"></div>
+</section>
+
+<section class="card" data-keywords="日期 天數 差距 date days">
+  <h2>📅 日期計算</h2><p class="desc">計算兩個日期相差幾多日。</p>
+  <div class="row"><div><label>開始日期</label><input id="dateA" type="date"></div>
+  <div><label>結束日期</label><input id="dateB" type="date"></div></div>
+  <div class="result" id="dateResult"></div>
+</section>
+
+<section class="card" data-keywords="JSON 格式化 驗證 format">
+  <h2>🧩 JSON 格式化</h2><p class="desc">美化 JSON，順便檢查格式啱唔啱。</p>
+  <textarea id="jsonInput" placeholder='{"hello":"world"}'></textarea>
+  <div class="row" style="margin-top:10px"><button onclick="formatJson()">格式化</button><button class="secondary" onclick="copyText('jsonInput')">複製</button></div>
+  <div class="result" id="jsonResult"></div>
+</section>
+
+<section class="card" data-keywords="Base64 URL 編碼 解碼 encode decode">
+  <h2>🔤 編碼 / 解碼</h2><p class="desc">Base64 同 URL 編碼、解碼，支援中文。</p>
+  <textarea id="codecInput" placeholder="輸入要處理嘅文字…"></textarea>
+  <div class="row" style="margin-top:10px">
+    <button onclick="codec('b64e')">Base64 編碼</button><button class="secondary" onclick="codec('b64d')">Base64 解碼</button>
+  </div>
+  <div class="row" style="margin-top:8px">
+    <button onclick="codec('urle')">URL 編碼</button><button class="secondary" onclick="codec('urld')">URL 解碼</button>
+  </div>
+  <div class="result" id="codecResult"></div>
+</section>
+
+<section class="card" data-keywords="顏色 color HEX RGB HSL">
+  <h2>🎨 顏色轉換</h2><p class="desc">揀顏色，即時睇 HEX、RGB 同 HSL。</p>
+  <input id="colorInput" type="color" value="#e8890c" style="height:52px;padding:4px">
+  <div class="swatch" id="colorSwatch"></div>
+  <div class="result" id="colorResult"></div>
+</section>
+
+<section class="card" data-keywords="番茄鐘 計時器 專注 pomodoro timer">
+  <h2>🍅 番茄鐘</h2><p class="desc">25 分鐘專注，5 分鐘休息。</p>
+  <div class="big" id="timerDisplay">25:00</div>
+  <div class="row" style="margin-top:10px">
+    <button onclick="toggleTimer()" id="timerBtn">開始</button>
+    <button class="secondary" onclick="resetTimer(25)">專注 25 分鐘</button>
+    <button class="secondary" onclick="resetTimer(5)">休息 5 分鐘</button>
+  </div>
+</section>
+
+<section class="card" data-keywords="待辦 清單 todo list">
+  <h2>✅ 待辦清單</h2><p class="desc">清單會儲存喺你嘅瀏覽器，重新整理都唔會唔見。</p>
+  <div class="row"><input id="todoInput" placeholder="新增待辦事項…" onkeydown="if(event.key==='Enter')addTodo()"><button onclick="addTodo()">加入</button></div>
+  <ul class="todo" id="todoList"></ul>
+</section>
+
+<section class="card" data-keywords="隨機 抽籤 擲骰 決定 random dice">
+  <h2>🎲 隨機決定</h2><p class="desc">每行一個選項，幫你隨機揀一個；或者擲骰仔。</p>
+  <textarea id="pickInput" placeholder="茶餐廳&#10;壽司&#10;拉麵"></textarea>
+  <div class="row" style="margin-top:10px"><button onclick="pickOne()">隨機揀一個</button><button class="secondary" onclick="rollDice()">擲骰仔 🎲</button></div>
+  <div class="result" id="pickResult"></div>
+</section>
+
+</div></main>
+<footer>布甸小工具箱 · 所有工具都喺瀏覽器本機運行 · Made with 🍮</footer>
+<script>
+const $=id=>document.getElementById(id);
+const fmt=n=>Number.isInteger(n)?n.toLocaleString():n.toLocaleString(undefined,{maximumFractionDigits:6});
+
+// 搜尋
+$('search').addEventListener('input',e=>{
+  const q=e.target.value.trim().toLowerCase();
+  document.querySelectorAll('.card').forEach(c=>{
+    c.classList.toggle('hidden',!!q&&!(c.textContent+c.dataset.keywords).toLowerCase().includes(q));
+  });
+});
+
+// 複製
+async function copyText(id,isResult){
+  const el=$(id),text=isResult?el.textContent:el.value;
+  if(!text)return;
+  try{await navigator.clipboard.writeText(text);flash(el,'已複製 ✓');}
+  catch{flash(el,'複製失敗，請手動複製');}
+}
+function flash(el,msg){const old=el.dataset.flash;if(old)return;el.dataset.flash=1;
+  const note=document.createElement('div');note.className='ok';note.textContent=msg;
+  (el.parentElement||document.body).appendChild(note);
+  setTimeout(()=>{note.remove();delete el.dataset.flash;},1600);}
+
+// 文字統計
+function updateText(){
+  const t=$('textInput').value;
+  const chars=t.length,noSpace=t.replace(/\s/g,'').length;
+  const words=(t.match(/[\u4e00-\u9fff]|[A-Za-z0-9]+/g)||[]).length;
+  const lines=t?t.split('\n').length:0;
+  $('textResult').textContent=t?`字元：${chars}（不計空白 ${noSpace}）\n字數（中文字／英文詞）：${words}\n行數：${lines}`:'';
+}
+$('textInput').addEventListener('input',updateText);
+function transformText(mode){const el=$('textInput');
+  el.value=mode==='upper'?el.value.toUpperCase():el.value.toLowerCase();updateText();}
+
+// 密碼產生器
+$('pwLen').addEventListener('input',e=>$('pwLenLabel').textContent=e.target.value);
+function genPassword(){
+  let pool='abcdefghijklmnopqrstuvwxyz';
+  if($('pwUpper').checked)pool+='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  if($('pwNum').checked)pool+='0123456789';
+  if($('pwSym').checked)pool+='!@#$%^&*()-_=+[]{}<>?';
+  const len=+$('pwLen').value,buf=new Uint32Array(len);
+  crypto.getRandomValues(buf);
+  $('pwResult').textContent=[...buf].map(n=>pool[n%pool.length]).join('');
+}
+genPassword();
+
+// 單位換算
+const units={
+  '毫米 (mm)':['length',0.001],'厘米 (cm)':['length',0.01],'米 (m)':['length',1],
+  '公里 (km)':['length',1000],'吋 (in)':['length',0.0254],'呎 (ft)':['length',0.3048],
+  '碼 (yd)':['length',0.9144],'英里 (mi)':['length',1609.344],
+  '克 (g)':['weight',0.001],'公斤 (kg)':['weight',1],'磅 (lb)':['weight',0.45359237],
+  '安士 (oz)':['weight',0.028349523125],'噸 (t)':['weight',1000],
+  '攝氏 (°C)':['temp','C'],'華氏 (°F)':['temp','F'],'開爾文 (K)':['temp','K']
+};
+for(const name of Object.keys(units)){
+  $('unitFrom').add(new Option(name,name));$('unitTo').add(new Option(name,name));
+}
+$('unitFrom').value='公里 (km)';$('unitTo').value='英里 (mi)';
+function toCelsius(v,u){return u==='C'?v:u==='F'?(v-32)*5/9:v-273.15;}
+function fromCelsius(v,u){return u==='C'?v:u==='F'?v*9/5+32:v+273.15;}
+function updateUnit(){
+  const v=parseFloat($('unitValue').value),[catA,a]=units[$('unitFrom').value],[catB,b]=units[$('unitTo').value];
+  if(isNaN(v)){$('unitResult').textContent='';return;}
+  if(catA!==catB){$('unitResult').innerHTML='<span class="err">呢兩個單位唔同類別，唔可以換算。</span>';return;}
+  const out=catA==='temp'?fromCelsius(toCelsius(v,a),b):v*a/b;
+  $('unitResult').textContent=`${fmt(v)} ${$('unitFrom').value} = ${fmt(out)} ${$('unitTo').value}`;
+}
+['unitValue','unitFrom','unitTo'].forEach(id=>$(id).addEventListener('input',updateUnit));updateUnit();
+
+// BMI
+function updateBmi(){
+  const h=parseFloat($('bmiH').value)/100,w=parseFloat($('bmiW').value);
+  if(!h||!w){$('bmiResult').textContent='';return;}
+  const bmi=w/(h*h);
+  const cat=bmi<18.5?'過輕':bmi<24?'正常':bmi<27?'過重':'肥胖';
+  $('bmiResult').textContent=`BMI：${bmi.toFixed(1)}（${cat}）\n建議體重範圍：${(18.5*h*h).toFixed(1)}–${(24*h*h).toFixed(1)} kg`;
+}
+['bmiH','bmiW'].forEach(id=>$(id).addEventListener('input',updateBmi));
+
+// 折扣
+function updateDisc(){
+  const p=parseFloat($('discPrice').value),d=parseFloat($('discPct').value);
+  if(isNaN(p)||isNaN(d)){$('discResult').textContent='';return;}
+  $('discResult').textContent=`折後價：$${fmt(+(p*(1-d/100)).toFixed(2))}\n慳咗：$${fmt(+(p*d/100).toFixed(2))}`;
+}
+['discPrice','discPct'].forEach(id=>$(id).addEventListener('input',updateDisc));
+
+// 日期
+function updateDate(){
+  const a=$('dateA').value,b=$('dateB').value;
+  if(!a||!b){$('dateResult').textContent='';return;}
+  const days=Math.round((new Date(b)-new Date(a))/86400000);
+  $('dateResult').textContent=`相差 ${Math.abs(days)} 日${days<0?'（結束日期早過開始日期）':''}，即約 ${(Math.abs(days)/7).toFixed(1)} 星期。`;
+}
+['dateA','dateB'].forEach(id=>$(id).addEventListener('input',updateDate));
+
+// JSON
+function formatJson(){
+  try{const obj=JSON.parse($('jsonInput').value);
+    $('jsonInput').value=JSON.stringify(obj,null,2);
+    $('jsonResult').innerHTML='<span class="ok">格式正確 ✓ 已格式化。</span>';
+  }catch(e){$('jsonResult').innerHTML='<span class="err">格式有誤：'+e.message+'</span>';}
+}
+
+// 編碼 / 解碼
+function codec(mode){
+  const t=$('codecInput').value;let out='';
+  try{
+    if(mode==='b64e')out=btoa(String.fromCharCode(...new TextEncoder().encode(t)));
+    if(mode==='b64d')out=new TextDecoder().decode(Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)));
+    if(mode==='urle')out=encodeURIComponent(t);
+    if(mode==='urld')out=decodeURIComponent(t);
+    $('codecResult').textContent=out;
+  }catch(e){$('codecResult').innerHTML='<span class="err">處理失敗，請檢查輸入。</span>';}
+}
+
+// 顏色
+function updateColor(){
+  const hex=$('colorInput').value;
+  const r=parseInt(hex.slice(1,3),16),g=parseInt(hex.slice(3,5),16),b=parseInt(hex.slice(5,7),16);
+  const rn=r/255,gn=g/255,bn=b/255,mx=Math.max(rn,gn,bn),mn=Math.min(rn,gn,bn);
+  let h=0;const l=(mx+mn)/2,d=mx-mn,s=d?d/(1-Math.abs(2*l-1)):0;
+  if(d){if(mx===rn)h=((gn-bn)/d)%6;else if(mx===gn)h=(bn-rn)/d+2;else h=(rn-gn)/d+4;h*=60;if(h<0)h+=360;}
+  $('colorSwatch').style.background=hex;
+  $('colorResult').textContent=`HEX：${hex.toUpperCase()}\nRGB：rgb(${r}, ${g}, ${b})\nHSL：hsl(${Math.round(h)}, ${Math.round(s*100)}%, ${Math.round(l*100)}%)`;
+}
+$('colorInput').addEventListener('input',updateColor);updateColor();
+
+// 番茄鐘
+let timerSecs=25*60,timerId=null;
+function drawTimer(){$('timerDisplay').textContent=
+  String(Math.floor(timerSecs/60)).padStart(2,'0')+':'+String(timerSecs%60).padStart(2,'0');}
+function toggleTimer(){
+  if(timerId){clearInterval(timerId);timerId=null;$('timerBtn').textContent='繼續';return;}
+  $('timerBtn').textContent='暫停';
+  timerId=setInterval(()=>{timerSecs--;drawTimer();
+    if(timerSecs<=0){clearInterval(timerId);timerId=null;$('timerBtn').textContent='開始';
+      try{new AudioContext().createOscillator().start();}catch(e){}
+      alert('時間到！休息下啦 🍮');}},1000);
+}
+function resetTimer(min){clearInterval(timerId);timerId=null;timerSecs=min*60;
+  $('timerBtn').textContent='開始';drawTimer();}
+drawTimer();
+
+// 待辦清單
+let todos=[];try{todos=JSON.parse(localStorage.getItem('pudding-todos')||'[]');}catch(e){}
+function saveTodos(){try{localStorage.setItem('pudding-todos',JSON.stringify(todos));}catch(e){}}
+function drawTodos(){
+  $('todoList').innerHTML='';
+  todos.forEach((t,i)=>{
+    const li=document.createElement('li');if(t.done)li.className='done';
+    const cb=document.createElement('input');cb.type='checkbox';cb.className='check';cb.checked=t.done;
+    cb.onchange=()=>{t.done=cb.checked;saveTodos();drawTodos();};
+    const span=document.createElement('span');span.textContent=t.text;
+    const del=document.createElement('button');del.className='secondary';del.textContent='刪除';
+    del.onclick=()=>{todos.splice(i,1);saveTodos();drawTodos();};
+    li.append(cb,span,del);$('todoList').appendChild(li);
+  });
+}
+function addTodo(){const v=$('todoInput').value.trim();if(!v)return;
+  todos.push({text:v,done:false});$('todoInput').value='';saveTodos();drawTodos();}
+drawTodos();
+
+// 隨機決定
+function pickOne(){
+  const opts=$('pickInput').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!opts.length){$('pickResult').textContent='請先輸入至少一個選項。';return;}
+  const buf=new Uint32Array(1);crypto.getRandomValues(buf);
+  $('pickResult').textContent='揀中：'+opts[buf[0]%opts.length]+' 🎉';
+}
+function rollDice(){const buf=new Uint32Array(1);crypto.getRandomValues(buf);
+  $('pickResult').textContent='擲到：'+(buf[0]%6+1)+' 點 🎲';}
+</script>
+</body>
+</html>
