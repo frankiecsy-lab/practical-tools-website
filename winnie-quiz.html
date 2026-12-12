@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Winnie Lee 問答大挑戰</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(160deg,#eff6ff,#dbeafe 50%,#bfdbfe);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px;color:#1e3a8a}
+h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
+.sub{color:#2563eb;margin-bottom:16px;font-size:14px;text-align:center}
+.card{text-align:center;background:rgba(255,255,255,.92);border-radius:20px;padding:22px;width:min(94vw,540px);box-shadow:0 10px 26px rgba(37,99,235,.18);text-align:center}
+.card img{display:block;width:100%;max-width:100%;height:auto;max-height:320px;border-radius:16px;object-fit:cover;object-position:center;margin:4px auto 14px;margin-left:auto;margin-right:auto}
+#scene{text-align:center;margin-left:auto;margin-right:auto;font-size:64px;line-height:1.25;margin:6px 0 10px;background:linear-gradient(135deg,#dbeafe,#fce7f3);border-radius:16px;padding:18px 8px}
+#progress{font-size:13px;color:#2563eb;letter-spacing:2px;margin-bottom:8px}
+#question{font-size:20px;font-weight:800;margin-bottom:16px;line-height:1.5}
+.opt{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;padding:13px;margin:9px 0;border:2px solid #93c5fd;border-radius:14px;background:#fff;color:#1e3a8a;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.right{background:#bbf7d0;border-color:#22c55e}
+.opt.wrong{background:#fecaca;border-color:#ef4444}
+.opt:disabled{cursor:default;opacity:.92}
+#feedback{min-height:26px;font-weight:700;margin-top:10px}
+.btn{font:inherit;font-weight:800;font-size:16px;background:#2563eb;color:#fff;border:none;border-radius:999px;padding:12px 30px;cursor:pointer;box-shadow:0 4px 0 #1d4ed8;margin:6px}
+#next{display:none;margin:14px auto 0}
+#board{margin-top:18px;text-align:left}
+#board h3{text-align:center;margin-bottom:8px}
+#board table{width:100%;border-collapse:collapse;font-size:15px}
+#board td,#board th{padding:7px 8px;border-bottom:1px solid #dbeafe}
+#board tr.me{background:#fef9c3;font-weight:800}
+#nameRow{display:none;margin-top:12px;gap:8px;justify-content:center}
+#playerName{font:inherit;padding:11px 14px;border:2px solid #93c5fd;border-radius:999px;width:55%;text-align:center}
+#score{margin-top:14px;font-size:15px;color:#1d4ed8}
+</style></head><body>
+<h1>🧠 Winnie Lee 問答大挑戰</h1>
+<p class="sub">題目嚟自 Winnie Lee 嘅 Facebook，10 條入面一半係圖片題；每次抽 10 條（5 條圖片＋5 條文字）！</p>
+<div class="card">
+<div id="scene"></div>
+<img id="photo" src="winnie-img/eason.svg" alt="Frankie" style="display:none">
+<div id="progress"></div>
+<div id="question">揀一局嚟玩啦！</div>
+<div id="options"></div>
+<div id="feedback"></div>
+<div id="board"><h3>🌍🏆 全球龍虎榜</h3><div id="boardList"></div></div>
+<div id="nameRow" style="display:flex"><input id="playerName" maxlength="20" placeholder="入你個名先開始（必填）"></div>
+<div id="modes">
+<button class="btn" onclick="start()">開始遊戲（隨機 10 題）</button>
+</div>
+<button class="btn" id="next">下一題 →</button>
+<div id="score"></div>
+
+
+</div>
+<script>
+const BANK=[{"q": "睇下呢幅圖，Winnie 話過幾日要去聽邊個唱歌？", "o": ["陳奕迅", "張學友", "林俊傑", "周杰倫"], "a": 0, "img": true, "src": "winnie-img/eason.svg", "emoji": "🎤"}, {"q": "睇下呢幅圖，Winnie 話將軍澳今朝凍到點？", "o": ["狗都即刻著衫", "要開暖爐", "落雪", "結冰"], "a": 0, "img": true, "src": "winnie-img/dog.svg", "emoji": "🐶"}, {"q": "睇下呢幅圖，Winnie 救返邊棵垂死嘅植物？", "o": ["藍雪", "玫瑰", "蘭花", "向日葵"], "a": 0, "img": true, "src": "winnie-img/plant.svg", "emoji": "🪴"}, {"q": "睇下呢幅圖，Winnie 話邊度係小朋友蘭桂坊？", "o": ["將軍澳海濱", "尖沙咀海旁", "西九文化區", "中環摩天輪"], "a": 0, "img": true, "src": "winnie-img/halloween.svg", "emoji": "🎃"}, {"q": "睇下呢幅圖，陪伴 Winnie 同 Frankie 多年嘅貓叫咩名？", "o": ["八八", "咪咪", "波波", "老虎"], "a": 0, "img": true, "src": "winnie-img/cat.svg", "emoji": "🐱"}, {"q": "Winnie 嘅生日係幾時？", "o": ["7月9日", "7月19日", "9月7日", "12月9日"], "a": 0, "img": false, "emoji": "🎂🎉"}, {"q": "Winnie 嘅老公係邊個？", "o": ["Frankie Cheung", "Durian", "David", "Peter Chan"], "a": 0, "img": false, "emoji": "💍❤️"}, {"q": "Winnie 以前喺邊間公司做嘢？", "o": ["DuPont", "HSBC", "Cathay Pacific", "MTR"], "a": 0, "img": false, "emoji": "💼🏢"}, {"q": "Winnie 話自己開車嘅次數唔知有無幾多次？", "o": ["20次", "5次", "50次", "100次"], "a": 0, "img": false, "emoji": "🚗🔢"}, {"q": "Winnie 種咗幾個月嘅瓜畀咩吹散晒？", "o": ["季候風", "颱風", "暴雨", "寒流"], "a": 0, "img": false, "emoji": "🍈💨"}];
+let deck=[],i=0,score=0;
+const qEl=document.getElementById('question'),oEl=document.getElementById('options'),
+fEl=document.getElementById('feedback'),pEl=document.getElementById('progress'),
+sEl=document.getElementById('score'),nBtn=document.getElementById('next'),
+modes=document.getElementById('modes'),photo=document.getElementById('photo');
+const PROFILE_SRC=photo.getAttribute('src');
+const KEY='winnie-quiz-leaderboard';
+function loadBoard(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function renderBoard(highlight,globalRows){
+ const rows=(globalRows||loadBoard()).slice(0,3);
+ const medals=['🥇','🥈','🥉'];
+ let html='<table><tr><th>名次</th><th>名字</th><th>分數</th><th>日期</th></tr>';
+ for(let idx=0;idx<3;idx++){
+  const r=rows[idx];
+  html+=r?'<tr'+(highlight===r.id?' class="me"':'')+'><td>'+medals[idx]+'</td><td>'+r.name.replace(/</g,'&lt;')+'</td><td>'+r.score+'</td><td>'+r.date+'</td></tr>'
+         :'<tr><td>'+medals[idx]+'</td><td style="color:#94a3b8">虛位以待</td><td>—</td><td>—</td></tr>';
+ }
+ document.getElementById('boardList').innerHTML=html+'</table>';
+}
+renderBoard();
+const BOARD_API='https://api.restful-api.dev/objects/ff808181a2289a8e01a268b39a535102';
+async function fetchGlobalRows(){
+ const r=await fetch(BOARD_API+'?t='+Date.now());
+ if(!r.ok)throw new Error('board');
+ const d=await r.json();
+ return (d.data&&d.data.leaderboard)||[];
+}
+async function loadGlobalBoard(){
+ try{renderBoard(null,await fetchGlobalRows());}catch(e){}
+}
+loadGlobalBoard();
+let playerName='';
+async function saveScore(){
+ const entry={id:Date.now(),name:playerName,score,date:new Date().toLocaleDateString('zh-HK')};
+ const rows=loadBoard();rows.push(entry);rows.sort((a,b)=>b.score-a.score||a.id-b.id);
+ localStorage.setItem(KEY,JSON.stringify(rows.slice(0,50)));
+ try{
+  const global=await fetchGlobalRows();
+  global.push({name:playerName,score,date:entry.date});
+  global.sort((a,b)=>b.score-a.score);
+  const top=global.slice(0,50);
+  await fetch(BOARD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'winnie-quiz-leaderboard',data:{leaderboard:top}})});
+  renderBoard(null,top);
+ }catch(e){renderBoard(entry.id);}
+}
+function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
+function start(){
+ const nameEl=document.getElementById('playerName');
+ playerName=nameEl.value.trim().slice(0,20);
+ if(!playerName){alert('入咗你個名先啦，唔入名唔畀玩㗎！');nameEl.focus();return;}
+ document.getElementById('nameRow').style.display='none';document.getElementById('board').style.display='none';deck=shuffle([...shuffle(BANK.filter(x=>x.img)).slice(0,5),...shuffle(BANK.filter(x=>!x.img)).slice(0,5)]);i=0;score=0;modes.style.display='none';show();}
+function show(){
+ const item=deck[i];
+ if(item.img)photo.src=item.src||PROFILE_SRC;photo.style.display=item.img?'block':'none';document.getElementById('scene').textContent=item.emoji||'❓';document.getElementById('scene').style.display=item.img?'none':'block';
+ pEl.textContent='第 '+(i+1)+' / '+deck.length+' 題';
+ qEl.textContent=item.q;fEl.textContent='';oEl.innerHTML='';nBtn.style.display='none';
+ const opts=shuffle(item.o.map((t,idx)=>({t,ok:idx===item.a})));
+ opts.forEach(opt=>{
+  const b=document.createElement('button');b.className='opt';b.textContent=opt.t;
+  b.onclick=()=>{
+   [...oEl.children].forEach(x=>x.disabled=true);
+   if(opt.ok){b.classList.add('right');score+=10;fEl.textContent='✅ 答啱！+10 分';}
+   else{b.classList.add('wrong');[...oEl.children][opts.findIndex(o=>o.ok)].classList.add('right');fEl.textContent='❌ 答錯，正確答案係「'+item.o[item.a]+'」';}
+   sEl.textContent='目前分數：'+score+' 分';
+   nBtn.textContent=i===deck.length-1?'睇結果':'下一題 →';
+   nBtn.style.display='block';
+  };
+  oEl.appendChild(b);
+ });
+ sEl.textContent='目前分數：'+score+' 分';
+}
+nBtn.onclick=()=>{
+ i++;
+ if(i<deck.length){show();}
+ else{
+  photo.style.display='none';document.getElementById('scene').textContent='🏁🎉';document.getElementById('scene').style.display='block';pEl.textContent='遊戲結束';oEl.innerHTML='';fEl.textContent='';
+  const pct=score/(deck.length*10)*100;
+  qEl.textContent=pct===100?'🏆 全對！你係我肚入面條蟲？':pct>=80?'🎉 嘩，你真係好了解我！':pct>=60?'👏 都幾了解我喎，唔錯！':pct>=40?'😅 其實你都唔係咁了解我…':'🙈 其實你都唔係咁了解我，係咪啱啱先識？';
+  sEl.textContent='最終分數：'+score+' / '+(deck.length*10)+' 分';
+  nBtn.style.display='none';document.getElementById('board').style.display='block';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
+ }
+};
+</script></body></html>
