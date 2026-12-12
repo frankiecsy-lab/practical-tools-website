@@ -20,6 +20,13 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 #feedback{min-height:26px;font-weight:700;margin-top:10px}
 .btn{font:inherit;font-weight:800;font-size:16px;background:#2563eb;color:#fff;border:none;border-radius:999px;padding:12px 30px;cursor:pointer;box-shadow:0 4px 0 #1d4ed8;margin:6px}
 #next{display:none;margin:14px auto 0}
+#board{margin-top:18px;text-align:left}
+#board h3{text-align:center;margin-bottom:8px}
+#board table{width:100%;border-collapse:collapse;font-size:15px}
+#board td,#board th{padding:7px 8px;border-bottom:1px solid #dbeafe}
+#board tr.me{background:#fef9c3;font-weight:800}
+#nameRow{display:none;margin-top:12px;gap:8px;justify-content:center}
+#playerName{font:inherit;padding:11px 14px;border:2px solid #93c5fd;border-radius:999px;width:55%;text-align:center}
 #score{margin-top:14px;font-size:15px;color:#1d4ed8}
 </style></head><body>
 <h1>🧠 Frankie 問答大挑戰</h1>
@@ -36,6 +43,8 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 </div>
 <button class="btn" id="next">下一題 →</button>
 <div id="score"></div>
+<div id="nameRow"><input id="playerName" maxlength="20" placeholder="入你個名上榜"><button class="btn" id="saveScore">上榜</button></div>
+<div id="board"><h3>🏆 龍虎榜（呢部機）</h3><div id="boardList"></div></div>
 </div>
 <script>
 const BANK=[{"q": "相入面呢位係邊個？", "o": ["Frankie Cheung", "Vicky Lam", "Seasky Yau", "Winnie Lee"], "a": 0, "img": true, "emoji": "📸👤"}, {"q": "你 Facebook 顯示嘅生日係幾時？", "o": ["1980年2月6日", "1980年6月2日", "1982年2月6日", "1978年2月16日"], "a": 0, "img": false, "emoji": "🎂🎉"}, {"q": "你 Facebook 寫而家住喺邊區？", "o": ["葵涌", "沙田", "觀塘", "荃灣"], "a": 0, "img": false, "emoji": "🏠📍"}, {"q": "你嘅家鄉寫係邊度？", "o": ["香港", "廣州", "澳門", "台北"], "a": 0, "img": false, "emoji": "🌏🇭🇰"}, {"q": "你讀邊間中學？", "o": ["樂善堂顧超文中學", "拔萃男書院", "喇沙書院", "聖保羅書院"], "a": 0, "img": false, "emoji": "🏫🎒"}, {"q": "你同邊個結婚？", "o": ["Winnie Lee", "Vicky Lam", "Seasky Yau", "Mary Chan"], "a": 0, "img": false, "emoji": "💍❤️"}, {"q": "你為咗 keep 住車牌 number，限期前買咗咩？", "o": ["二手車", "新車", "電單車", "貨車"], "a": 0, "img": false, "emoji": "🚗🔢"}, {"q": "你 Facebook 用戶名係咩？", "o": ["frankiecsy", "frankiecheung", "frankie.csy", "cheungfrankie"], "a": 0, "img": false, "emoji": "👤🔗"}, {"q": "你喺 Facebook 話自己攞到幾多 Token？", "o": ["310億", "10億", "100億", "31億"], "a": 0, "img": false, "emoji": "🪙🤖"}, {"q": "你話 Muse 強喺邊兩樣？", "o": ["API 同 MCP", "Channels 同插件", "免費同開源", "速度同介面"], "a": 0, "img": false, "emoji": "🤖🔌"}, {"q": "你話邊兩個 AI 強喺 channels？", "o": ["OpenClaw 同 Hermes", "ChatGPT 同 Gemini", "Claude 同 Codex", "Qwen 同 Gemma"], "a": 0, "img": false, "emoji": "🦞💬"}, {"q": "你部主力 ComfyUI 機用咩顯示卡？", "o": ["RTX 4090", "RTX 3060", "RTX 5090", "GTX 1080"], "a": 0, "img": false, "emoji": "🎮🖥️"}, {"q": "你部 4090 機配置係點？", "o": ["24+64G", "16+32G", "24+96G", "12+64G"], "a": 0, "img": false, "emoji": "💾🧩"}, {"q": "你部主力 LLM notebook 用咩顯示卡？", "o": ["5090M", "4090M", "3060", "4070M"], "a": 0, "img": false, "emoji": "💻⚡"}, {"q": "你部 5090M notebook 有幾多 RAM？", "o": ["96G", "64G", "32G", "128G"], "a": 0, "img": false, "emoji": "🧠💾"}, {"q": "你話 Qwen 喺你部機 TG 可以去到幾快？", "o": ["200 Tokens/s", "50 Tokens/s", "100 Tokens/s", "500 Tokens/s"], "a": 0, "img": false, "emoji": "🚀🤖"}, {"q": "你平平地買咗邊個 domain？", "o": ["DLLM.ONLINE", "HKQUANT.COM", "FRANKIE.AI", "DLLM.HK"], "a": 0, "img": false, "emoji": "🌐🔤"}, {"q": "你用 three.js 試整咩遊戲？", "o": ["香港場景網頁車 game", "第一身射擊遊戲", "麻雀遊戲", "塔防遊戲"], "a": 0, "img": false, "emoji": "🏎️🏙️"}, {"q": "你個香港車 game 入面有咩車？", "o": ["紅的同綠 van", "巴士同電車", "警車同消防車", "跑車同貨車"], "a": 0, "img": false, "emoji": "🚕🚐"}, {"q": "你忍唔住買咗邊隻大作遊戲？", "o": ["GTA6", "GTA5", "Red Dead 2", "Cyberpunk 2077"], "a": 0, "img": false, "emoji": "🎮🌴"}, {"q": "你整嘅社交聚合發佈平台叫咩？", "o": ["HKquant 香港量化", "SocialHub", "PostMaster", "HKsocial"], "a": 0, "img": false, "emoji": "📣📱"}, {"q": "你社交聚合平台成功同時喺邊三個平台出 post？", "o": ["YouTube、Facebook、Threads", "Instagram、X、TikTok", "Facebook、IG、X", "YouTube、Threads、微博"], "a": 0, "img": false, "emoji": "📺📘🧵"}, {"q": "你一日做一個嘅漫畫 APP 叫咩？", "o": ["KIECOMIC", "MangaGo", "ComicBox", "KIEREAD"], "a": 0, "img": false, "emoji": "📚📱"}, {"q": "你整嘅英文溫習小網頁係練咩？", "o": ["不規則動詞", "英文生字", "文法時態", "英文聆聽"], "a": 0, "img": false, "emoji": "🔤📖"}, {"q": "你好鍾意邊套漫畫，仲用 AI 將佢轉真人版？", "o": ["血之轍", "惡之華", "進擊的巨人", "寄生獸"], "a": 0, "img": false, "emoji": "📖🖤"}, {"q": "你跟媽媽學釀咩酒？", "o": ["糯米酒", "梅酒", "米酒", "紅酒"], "a": 0, "img": false, "emoji": "🍶🌾"}, {"q": "你部舊 laptop 用咩卡行到 qwen3.6 35b？", "o": ["RTX 3060 6G", "GTX 1650", "RTX 4060", "核顯"], "a": 0, "img": false, "emoji": "💻🎛️"}, {"q": "你 share 嗰個低能但實用嘅玩具係咩？", "o": ["藍牙 AI 紅綠燈", "AI 風扇", "智能水杯", "藍牙喇叭"], "a": 0, "img": false, "emoji": "🚦🔵"}, {"q": "你量化交易軟件連接邊間券商？", "o": ["富途", "老虎證券", "盈透證券", "華泰證券"], "a": 0, "img": false, "emoji": "📈🐂"}, {"q": "你相片直播功能有咩特別功能？", "o": ["人臉搜尋", "自動修圖", "即時翻譯", "語音轉文字"], "a": 0, "img": false, "emoji": "📷🔍"}, {"q": "你用咩方式即時上傳活動相？", "o": ["相機 FTP 上傳", "藍牙傳送", "USB 線", "電郵附件"], "a": 0, "img": false, "emoji": "📸📡"}, {"q": "你話 Strata 可以喺你部機行到邊個模型？", "o": ["Qwen Flash 120B", "Qwen 27B", "Gemma 26B", "Llama 70B"], "a": 0, "img": false, "emoji": "🧠🚀"}, {"q": "你當年為咗小朋友開心買咗咩裝備？", "o": ["全銅裝備", "全套 Lego", "模型火車", "露營裝備"], "a": 0, "img": false, "emoji": "🟠👦"}, {"q": "你 AI 漫畫下載器有幾多套漫畫？", "o": ["6萬幾套", "1萬幾套", "3萬幾套", "10萬套"], "a": 0, "img": false, "emoji": "📚📚"}, {"q": "你漫畫下載器支援邊兩種格式？", "o": ["CBZ 同 WEBP", "PDF 同 JPG", "EPUB 同 PNG", "ZIP 同 GIF"], "a": 0, "img": false, "emoji": "📦🖼️"}, {"q": "你買咗三星肥摺，話意外地可以點操作？", "o": ["三豎屏操作", "雙開 WhatsApp", "投影電視", "當電腦用"], "a": 0, "img": false, "emoji": "📱📱📱"}, {"q": "你邊一年開始上網學玩 AI 圖？", "o": ["2023年", "2020年", "2022年", "2024年"], "a": 0, "img": false, "emoji": "🎨🤖"}, {"q": "你學 AI 圖嗰陣先後學咗咩？", "o": ["LoRA 同 ControlNet", "Midjourney 同 DALL-E", "Photoshop 同 Illustrator", "Blender 同 Unity"], "a": 0, "img": false, "emoji": "🖼️🎛️"}, {"q": "你買咗咩嚟玩 OpenClaw？", "o": ["ECS + OpenRouter", "Mac Mini", "Raspberry Pi", "DGX Spark"], "a": 0, "img": false, "emoji": "☁️🦞"}, {"q": "邊個模型令你發現張 4090 依然能打？", "o": ["Gemma4", "Qwen3.8", "Llama4", "DeepSeek"], "a": 0, "img": false, "emoji": "🐱💻"}, {"q": "你用邊個工具將 OpenClaw 對接富途？", "o": ["MCP server", "API key", "Webhook", "Telegram bot"], "a": 0, "img": false, "emoji": "🔌📈"}, {"q": "你管理國內租房有幾多把智能門鎖？", "o": ["60把", "20把", "40把", "100把"], "a": 0, "img": false, "emoji": "🔐🚪"}, {"q": "你話邊隻遊戲難度低、唔駛解謎、科幻快靚正？", "o": ["PRAGMATA", "GTA6", "Cyberpunk 2077", "Elden Ring"], "a": 0, "img": false, "emoji": "🎮🤖"}, {"q": "你之前大陸車牌抽到邊兩個號碼？", "o": ["668 同 6333", "888 同 6666", "123 同 4567", "999 同 1111"], "a": 0, "img": false, "emoji": "🚗🔢"}, {"q": "福田口岸第一條隊入口行到 X 光機要幾多步？", "o": ["151步", "173步", "120步", "200步"], "a": 0, "img": false, "emoji": "🛂👣"}, {"q": "福田口岸第二條隊入口要幾多步？", "o": ["173步", "151步", "180步", "160步"], "a": 0, "img": false, "emoji": "🛂👣👣"}, {"q": "你養咗幾多隻 OpenClaw 龍蝦？", "o": ["四隻", "兩隻", "三隻", "五隻"], "a": 0, "img": false, "emoji": "🦞🦞🦞🦞"}, {"q": "你隻高齡貓叫咩名？", "o": ["八八", "咪咪", "老虎", "波波"], "a": 0, "img": false, "emoji": "🐱👵"}, {"q": "你淘咗部咩騎呢電腦返香港用？", "o": ["三 MON 電腦", "一體機", "迷你主機", "電競手提"], "a": 0, "img": false, "emoji": "🖥️🖥️🖥️"}, {"q": "你第一部 PC 掌機係邊部？", "o": ["MSI Claw A8", "Steam Deck", "ROG Ally", "Nintendo Switch"], "a": 0, "img": false, "emoji": "🎮🕹️"}];
@@ -44,8 +53,27 @@ const qEl=document.getElementById('question'),oEl=document.getElementById('optio
 fEl=document.getElementById('feedback'),pEl=document.getElementById('progress'),
 sEl=document.getElementById('score'),nBtn=document.getElementById('next'),
 modes=document.getElementById('modes'),photo=document.getElementById('photo');
+const KEY='frankie-quiz-leaderboard';
+function loadBoard(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function renderBoard(highlight){
+ const rows=loadBoard().slice(0,10);
+ document.getElementById('boardList').innerHTML=rows.length?
+  '<table><tr><th>名次</th><th>名字</th><th>分數</th><th>日期</th></tr>'+
+  rows.map((r,idx)=>'<tr'+(highlight===r.id?' class="me"':'')+'><td>'+(['🥇','🥈','🥉'][idx]||(idx+1))+'</td><td>'+r.name.replace(/</g,'&lt;')+'</td><td>'+r.score+'</td><td>'+r.date+'</td></tr>').join('')+'</table>'
+  :'<p style="text-align:center;color:#2563eb">未有人上榜，快啲做第一個！</p>';
+}
+renderBoard();
+document.getElementById('saveScore').onclick=()=>{
+ const name=(document.getElementById('playerName').value.trim()||'無名高手').slice(0,20);
+ const rows=loadBoard();
+ const entry={id:Date.now(),name,score,date:new Date().toLocaleDateString('zh-HK')};
+ rows.push(entry);rows.sort((a,b)=>b.score-a.score||a.id-b.id);
+ localStorage.setItem(KEY,JSON.stringify(rows.slice(0,50)));
+ document.getElementById('nameRow').style.display='none';
+ renderBoard(entry.id);
+};
 function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
-function start(){deck=shuffle(BANK).slice(0,10);i=0;score=0;modes.style.display='none';show();}
+function start(){document.getElementById('nameRow').style.display='none';deck=shuffle(BANK).slice(0,10);i=0;score=0;modes.style.display='none';show();}
 function show(){
  const item=deck[i];
  photo.style.display=item.img?'inline-block':'none';document.getElementById('scene').textContent=item.emoji||'❓';document.getElementById('scene').style.display=item.img?'none':'block';
@@ -74,7 +102,7 @@ nBtn.onclick=()=>{
   const pct=score/(deck.length*10)*100;
   qEl.textContent=pct===100?'🏆 全對！你係 Frankie 本人無誤！':pct>=80?'🎉 好犀利，幾了解 Frankie！':pct>=50?'👏 唔錯喎！':'💪 再接再厲！';
   sEl.textContent='最終分數：'+score+' / '+(deck.length*10)+' 分';
-  nBtn.style.display='none';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
+  nBtn.style.display='none';document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
  }
 };
 </script></body></html>
