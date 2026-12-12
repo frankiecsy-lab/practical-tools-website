@@ -38,7 +38,7 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 <div id="question">揀一局嚟玩啦！</div>
 <div id="options"></div>
 <div id="feedback"></div>
-<div id="board"><h3>🏆 龍虎榜（呢部機）</h3><div id="boardList"></div></div>
+<div id="board"><h3>🌍🏆 全球龍虎榜</h3><div id="boardList"></div></div>
 <div id="nameRow" style="display:flex"><input id="playerName" maxlength="20" placeholder="入你個名先開始（必填）"></div>
 <div id="modes">
 <button class="btn" onclick="start()">開始遊戲（隨機 10 題）</button>
@@ -58,8 +58,8 @@ modes=document.getElementById('modes'),photo=document.getElementById('photo');
 const PROFILE_SRC=photo.getAttribute('src');
 const KEY='frankie-quiz-leaderboard';
 function loadBoard(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
-function renderBoard(highlight){
- const rows=loadBoard().slice(0,3);
+function renderBoard(highlight,globalRows){
+ const rows=(globalRows||loadBoard()).slice(0,3);
  const medals=['🥇','🥈','🥉'];
  let html='<table><tr><th>名次</th><th>名字</th><th>分數</th><th>日期</th></tr>';
  for(let idx=0;idx<3;idx++){
@@ -70,7 +70,19 @@ function renderBoard(highlight){
  document.getElementById('boardList').innerHTML=html+'</table>';
 }
 renderBoard();
+async function loadGlobalBoard(){
+ try{
+  const r=await fetch('https://raw.githubusercontent.com/frankiecsy-lab/practical-tools-website/main/leaderboard.json?t='+Date.now());
+  if(r.ok){const rows=await r.json();renderBoard(null,rows);}
+ }catch(e){}
+}
+loadGlobalBoard();
 let playerName='';
+function submitGlobal(){
+ const title=encodeURIComponent('LB|'+playerName+'|'+score);
+ const body=encodeURIComponent('Frankie 問答大挑戰全球龍虎榜提交：'+playerName+'，'+score+' 分。撳 Submit new issue 就會自動上榜。');
+ window.open('https://github.com/frankiecsy-lab/practical-tools-website/issues/new?title='+title+'&body='+body,'_blank');
+}
 function saveScore(){
  const rows=loadBoard();
  const entry={id:Date.now(),name:playerName,score,date:new Date().toLocaleDateString('zh-HK')};
@@ -112,7 +124,7 @@ nBtn.onclick=()=>{
   const pct=score/(deck.length*10)*100;
   qEl.textContent=pct===100?'🏆 全對！你係我肚入面條蟲？':pct>=80?'🎉 嘩，你真係好了解我！':pct>=60?'👏 都幾了解我喎，唔錯！':pct>=40?'😅 其實你都唔係咁了解我…':'🙈 其實你都唔係咁了解我，係咪啱啱先識？';
   sEl.textContent='最終分數：'+score+' / '+(deck.length*10)+' 分';
-  nBtn.style.display='none';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
+  nBtn.style.display='none';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="submitGlobal()">🌍 提交分數上全球榜</button><button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
  }
 };
 </script></body></html>
