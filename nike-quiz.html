@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nike 問答大挑戰</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"PingFang HK","Microsoft JhengHei",system-ui,sans-serif;background:linear-gradient(160deg,#eff6ff,#dbeafe 50%,#bfdbfe);min-height:100dvh;display:flex;flex-direction:column;align-items:center;padding:20px 14px;color:#1e3a8a}
+h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
+.sub{color:#2563eb;margin-bottom:16px;font-size:14px;text-align:center}
+.card{text-align:center;background:rgba(255,255,255,.92);border-radius:20px;padding:22px;width:min(94vw,540px);box-shadow:0 10px 26px rgba(37,99,235,.18);text-align:center}
+.card img{display:block;width:100%;max-width:100%;height:auto;max-height:320px;border-radius:16px;object-fit:cover;object-position:center;margin:4px auto 14px;margin-left:auto;margin-right:auto}
+#scene{text-align:center;margin-left:auto;margin-right:auto;font-size:64px;line-height:1.25;margin:6px 0 10px;background:linear-gradient(135deg,#dbeafe,#fce7f3);border-radius:16px;padding:18px 8px}
+#progress{font-size:13px;color:#2563eb;letter-spacing:2px;margin-bottom:8px}
+#question{font-size:20px;font-weight:800;margin-bottom:16px;line-height:1.5}
+.opt{display:block;width:100%;font:inherit;font-size:16px;font-weight:700;padding:13px;margin:9px 0;border:2px solid #93c5fd;border-radius:14px;background:#fff;color:#1e3a8a;cursor:pointer}
+.opt:active{transform:scale(.98)}
+.opt.right{background:#bbf7d0;border-color:#22c55e}
+.opt.wrong{background:#fecaca;border-color:#ef4444}
+.opt:disabled{cursor:default;opacity:.92}
+#feedback{min-height:26px;font-weight:700;margin-top:10px}
+.btn{font:inherit;font-weight:800;font-size:16px;background:#2563eb;color:#fff;border:none;border-radius:999px;padding:12px 30px;cursor:pointer;box-shadow:0 4px 0 #1d4ed8;margin:6px}
+#next{display:none;margin:14px auto 0}
+#board{margin-top:18px;text-align:left}
+#board h3{text-align:center;margin-bottom:8px}
+#board table{width:100%;border-collapse:collapse;font-size:15px}
+#board td,#board th{padding:7px 8px;border-bottom:1px solid #dbeafe}
+#board tr.me{background:#fef9c3;font-weight:800}
+#nameRow{display:none;margin-top:12px;gap:8px;justify-content:center}
+#playerName{font:inherit;padding:11px 14px;border:2px solid #93c5fd;border-radius:999px;width:55%;text-align:center}
+#score{margin-top:14px;font-size:15px;color:#1d4ed8}
+</style></head><body>
+<h1>🧠 Nike 問答大挑戰</h1>
+<p class="sub">題目嚟自 Nike 嘅 Facebook，10 條入面一半係圖片題；每次抽 10 條（5 條圖片＋5 條文字）！</p>
+<div class="card">
+<div id="scene"></div>
+<img id="photo" src="data:image/jpeg;base64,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" alt="Frankie" style="display:none">
+<div id="progress"></div>
+<div id="question">揀一局嚟玩啦！</div>
+<div id="options"></div>
+<div id="feedback"></div>
+<div id="board"><h3>🌍🏆 全球龍虎榜</h3><div id="boardList"></div></div>
+<div id="nameRow" style="display:flex"><input id="playerName" maxlength="20" placeholder="入你個名先開始（必填）"></div>
+<div id="modes">
+<button class="btn" onclick="start()">開始遊戲（隨機 10 題）</button>
+</div>
+<button class="btn" id="next">下一題 →</button>
+<div id="score"></div>
+
+
+</div>
+<script>
+const BANK=[{"q": "睇下呢張 Nike 嘅 Facebook 相，呢個生日蛋糕係邊個揀畀佢？", "o": ["阿女", "老婆", "同事", "自己買"], "a": 0, "emoji": "🎂", "img": true, "src": "nike-img/cake.svg"}, {"q": "睇下呢張 Nike 嘅 Facebook 相，佢轉場之後喺邊度做第一舉？", "o": ["24/7 Fitness", "屋企", "公園", "公司"], "a": 0, "emoji": "💪", "img": true, "src": "nike-img/gym.svg"}, {"q": "睇下呢張 Nike 嘅 Facebook 相，嗰個小驚喜牌仔係慶祝幾多周年？", "o": ["7 周年", "5 周年", "10 周年", "3 周年"], "a": 0, "emoji": "❤️", "img": true, "src": "nike-img/anniversary.svg"}, {"q": "睇下呢張 Nike 嘅 Facebook 相，相入面食緊咩？", "o": ["龍蝦青口", "壽司", "火鍋", "牛扒"], "a": 0, "emoji": "🦞", "img": true, "src": "nike-img/lobster.svg"}, {"q": "睇下呢張 Nike 嘅 Facebook 相，佢同個 buddy 一齊買邊隊？", "o": ["阿根廷", "巴西", "法國", "英格蘭"], "a": 0, "emoji": "⚽", "img": true, "src": "nike-img/argentina.svg"}, {"q": "Nike 幾時生日？", "o": ["7月5日", "7月9日", "4月9日", "2月6日"], "a": 0, "emoji": "🎂", "img": false, "src": ""}, {"q": "Nike 讀邊間中學？", "o": ["樂善堂顧超文中學", "喇沙書院", "英皇書院", "聖保羅男女中學"], "a": 0, "emoji": "🏫", "img": false, "src": ""}, {"q": "Nike 同邊個訂婚？", "o": ["Zoe Yu", "Winnie Lee", "Seasky Yau", "Vicky Lam"], "a": 0, "emoji": "💍", "img": false, "src": ""}, {"q": "Nike 阿女今年讀緊咩？", "o": ["幼稚園最後一年 K3", "小學一年級", "中學", "未讀書"], "a": 0, "emoji": "🎒", "img": false, "src": ""}, {"q": "Nike 話小儀離開 903，邊個節目係最後一集？", "o": ["早霸王", "口水多過浪花", "森美移動", "一圈圈"], "a": 0, "emoji": "📻", "img": false, "src": ""}];
+let deck=[],i=0,score=0;
+const qEl=document.getElementById('question'),oEl=document.getElementById('options'),
+fEl=document.getElementById('feedback'),pEl=document.getElementById('progress'),
+sEl=document.getElementById('score'),nBtn=document.getElementById('next'),
+modes=document.getElementById('modes'),photo=document.getElementById('photo');
+const PROFILE_SRC=photo.getAttribute('src');
+const KEY='seasky-quiz-leaderboard';
+function loadBoard(){try{return JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){return[]}}
+function renderBoard(highlight,globalRows){
+ const rows=(globalRows||loadBoard()).slice(0,3);
+ const medals=['🥇','🥈','🥉'];
+ let html='<table><tr><th>名次</th><th>名字</th><th>分數</th><th>日期</th></tr>';
+ for(let idx=0;idx<3;idx++){
+  const r=rows[idx];
+  html+=r?'<tr'+(highlight===r.id?' class="me"':'')+'><td>'+medals[idx]+'</td><td>'+r.name.replace(/</g,'&lt;')+'</td><td>'+r.score+'</td><td>'+r.date+'</td></tr>'
+         :'<tr><td>'+medals[idx]+'</td><td style="color:#94a3b8">虛位以待</td><td>—</td><td>—</td></tr>';
+ }
+ document.getElementById('boardList').innerHTML=html+'</table>';
+}
+renderBoard();
+const BOARD_API='https://api.restful-api.dev/objects/ff808181a2289a8e01a268c33b6e5147';
+async function fetchGlobalRows(){
+ const r=await fetch(BOARD_API+'?t='+Date.now());
+ if(!r.ok)throw new Error('board');
+ const d=await r.json();
+ return (d.data&&d.data.leaderboard)||[];
+}
+async function loadGlobalBoard(){
+ try{renderBoard(null,await fetchGlobalRows());}catch(e){}
+}
+loadGlobalBoard();
+let playerName='';
+async function saveScore(){
+ const entry={id:Date.now(),name:playerName,score,date:new Date().toLocaleDateString('zh-HK')};
+ const rows=loadBoard();rows.push(entry);rows.sort((a,b)=>b.score-a.score||a.id-b.id);
+ localStorage.setItem(KEY,JSON.stringify(rows.slice(0,50)));
+ try{
+  const global=await fetchGlobalRows();
+  global.push({name:playerName,score,date:entry.date});
+  global.sort((a,b)=>b.score-a.score);
+  const top=global.slice(0,50);
+  await fetch(BOARD_API,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'seasky-quiz-leaderboard',data:{leaderboard:top}})});
+  renderBoard(null,top);
+ }catch(e){renderBoard(entry.id);}
+}
+function shuffle(a){a=[...a];for(let j=a.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[a[j],a[k]]=[a[k],a[j]];}return a;}
+function start(){
+ const nameEl=document.getElementById('playerName');
+ playerName=nameEl.value.trim().slice(0,20);
+ if(!playerName){alert('入咗你個名先啦，唔入名唔畀玩㗎！');nameEl.focus();return;}
+ document.getElementById('nameRow').style.display='none';document.getElementById('board').style.display='none';deck=shuffle([...shuffle(BANK.filter(x=>x.img)).slice(0,5),...shuffle(BANK.filter(x=>!x.img)).slice(0,5)]);i=0;score=0;modes.style.display='none';show();}
+function show(){
+ const item=deck[i];
+ if(item.img)photo.src=item.src||PROFILE_SRC;photo.style.display=item.img?'block':'none';document.getElementById('scene').textContent=item.emoji||'❓';document.getElementById('scene').style.display=item.img?'none':'block';
+ pEl.textContent='第 '+(i+1)+' / '+deck.length+' 題';
+ qEl.textContent=item.q;fEl.textContent='';oEl.innerHTML='';nBtn.style.display='none';
+ const opts=shuffle(item.o.map((t,idx)=>({t,ok:idx===item.a})));
+ opts.forEach(opt=>{
+  const b=document.createElement('button');b.className='opt';b.textContent=opt.t;
+  b.onclick=()=>{
+   [...oEl.children].forEach(x=>x.disabled=true);
+   if(opt.ok){b.classList.add('right');score+=10;fEl.textContent='✅ 答啱！+10 分';}
+   else{b.classList.add('wrong');[...oEl.children][opts.findIndex(o=>o.ok)].classList.add('right');fEl.textContent='❌ 答錯，正確答案係「'+item.o[item.a]+'」';}
+   sEl.textContent='目前分數：'+score+' 分';
+   nBtn.textContent=i===deck.length-1?'睇結果':'下一題 →';
+   nBtn.style.display='block';
+  };
+  oEl.appendChild(b);
+ });
+ sEl.textContent='目前分數：'+score+' 分';
+}
+nBtn.onclick=()=>{
+ i++;
+ if(i<deck.length){show();}
+ else{
+  photo.style.display='none';document.getElementById('scene').textContent='🏁🎉';document.getElementById('scene').style.display='block';pEl.textContent='遊戲結束';oEl.innerHTML='';fEl.textContent='';
+  const pct=score/(deck.length*10)*100;
+  qEl.textContent=pct===100?'🏆 全對！你係我肚入面條蟲？':pct>=80?'🎉 嘩，你真係好了解我！':pct>=60?'👏 都幾了解我喎，唔錯！':pct>=40?'😅 其實你都唔係咁了解我…':'🙈 其實你都唔係咁了解我，係咪啱啱先識？';
+  sEl.textContent='最終分數：'+score+' / '+(deck.length*10)+' 分';
+  nBtn.style.display='none';document.getElementById('board').style.display='block';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
+ }
+};
+</script></body></html>
