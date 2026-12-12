@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>布甸接接樂｜網頁小遊戲</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body {
+    font-family:"PingFang HK","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    background:linear-gradient(160deg,#fff7e6 0%,#ffe9c9 45%,#ffd9a0 100%);
+    min-height:100dvh; display:flex; flex-direction:column; align-items:center;
+    padding:16px 12px 24px; color:#5b3a1a; user-select:none;
+  }
+  h1 { font-size:clamp(26px,6vw,38px); letter-spacing:2px; }
+  .sub { margin:4px 0 14px; color:#96683a; font-size:14px; text-align:center; }
+  .hud {
+    display:flex; gap:10px; flex-wrap:wrap; justify-content:center; margin-bottom:12px;
+  }
+  .hud .box {
+    background:rgba(255,255,255,.75); border:2px solid #f2c078; border-radius:14px;
+    padding:6px 16px; text-align:center; min-width:84px;
+    box-shadow:0 3px 0 #e8b06a;
+  }
+  .hud .label { font-size:11px; color:#a97a45; letter-spacing:2px; }
+  .hud .value { font-size:22px; font-weight:800; line-height:1.15; }
+  #stage {
+    position:relative; width:min(94vw,520px); height:min(58dvh,560px); min-height:380px;
+    background:linear-gradient(180deg,#bfe8ff 0%,#e6f7ff 55%,#fff3d6 100%);
+    border:3px solid #e8b06a; border-radius:20px; overflow:hidden;
+    box-shadow:0 10px 24px rgba(150,100,40,.25); touch-action:none; cursor:pointer;
+  }
+  .cloud { position:absolute; font-size:34px; opacity:.75; animation:drift linear infinite; pointer-events:none; }
+  @keyframes drift { from{transform:translateX(-70px)} to{transform:translateX(600px)} }
+  .item {
+    position:absolute; font-size:40px; line-height:1; pointer-events:none;
+    transform:translate(-50%,-50%); filter:drop-shadow(0 3px 3px rgba(0,0,0,.18));
+  }
+  .pop {
+    position:absolute; font-weight:800; font-size:20px; pointer-events:none;
+    transform:translate(-50%,-50%); animation:rise .8s ease-out forwards; white-space:nowrap;
+  }
+  @keyframes rise { to { transform:translate(-50%,-160%); opacity:0; } }
+  #basket {
+    position:absolute; bottom:10px; font-size:58px; line-height:1;
+    transform:translateX(-50%); pointer-events:none;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.2)); transition:transform .08s;
+  }
+  #overlay {
+    position:absolute; inset:0; display:flex; flex-direction:column; gap:12px;
+    align-items:center; justify-content:center; text-align:center; padding:20px;
+    background:rgba(255,250,238,.82); backdrop-filter:blur(3px); z-index:5;
+  }
+  #overlay .big { font-size:64px; }
+  #overlay h2 { font-size:26px; }
+  #overlay p { color:#7d5830; font-size:15px; line-height:1.7; }
+  button {
+    font:inherit; font-weight:800; font-size:18px; letter-spacing:2px;
+    background:#f59e42; color:#fff; border:none; border-radius:999px;
+    padding:13px 38px; cursor:pointer; box-shadow:0 5px 0 #cf7a24;
+  }
+  button:active { transform:translateY(3px); box-shadow:0 2px 0 #cf7a24; }
+  .rules { margin-top:14px; font-size:13px; color:#96683a; text-align:center; line-height:1.9; }
+  a.back { margin-top:10px; color:#b06f2a; font-size:14px; }
+</style>
+</head>
+<body>
+<h1>🍮 布甸接接樂</h1>
+<p class="sub">60 秒內接住跌落嚟嘅布甸，避開炸彈！</p>
+
+<div class="hud">
+  <div class="box"><div class="label">分數</div><div class="value" id="score">0</div></div>
+  <div class="box"><div class="label">時間</div><div class="value" id="time">60</div></div>
+  <div class="box"><div class="label">連擊</div><div class="value" id="combo">x0</div></div>
+  <div class="box"><div class="label">最高分</div><div class="value" id="best">0</div></div>
+</div>
+
+<div id="stage">
+  <div id="basket">🧺</div>
+  <div id="overlay">
+    <div class="big">🍮</div>
+    <h2 id="ovTitle">準備好未？</h2>
+    <p id="ovText">移動滑鼠、手指或者用 ← → 方向鍵郁個籃<br>
+    🍮 布甸 +10 分　⭐ 金布甸 +30 分<br>
+    💣 炸彈 −20 分，連擊清零</p>
+    <button id="startBtn">開始遊戲</button>
+  </div>
+</div>
+
+<p class="rules">連續接中會有連擊加成：每連擊 5 次，每個布甸額外 +5 分。<br>越接近尾聲，布甸跌得越快！</p>
+<a class="back" href="./">← 返去布甸小工具箱</a>
+
+<script>
+const stage = document.getElementById('stage');
+const basket = document.getElementById('basket');
+const overlay = document.getElementById('overlay');
+const scoreEl = document.getElementById('score');
+const timeEl = document.getElementById('time');
+const comboEl = document.getElementById('combo');
+const bestEl = document.getElementById('best');
+
+let best = Number(localStorage.getItem('pudding-best') || 0);
+bestEl.textContent = best;
+
+let playing = false, score = 0, combo = 0, timeLeft = 60;
+let items = [], basketX = 0.5, keys = {}, lastTs = 0, spawnTimer = 0, clockTimer = 0;
+
+// 雲
+for (let i = 0; i < 4; i++) {
+  const c = document.createElement('div');
+  c.className = 'cloud'; c.textContent = '☁️';
+  c.style.top = (4 + i * 11) + '%';
+  c.style.animationDuration = (26 + i * 9) + 's';
+  c.style.animationDelay = (-i * 8) + 's';
+  stage.appendChild(c);
+}
+
+function placeBasket() {
+  basket.style.left = (basketX * 100) + '%';
+}
+placeBasket();
+
+function moveTo(clientX) {
+  const r = stage.getBoundingClientRect();
+  basketX = Math.min(0.94, Math.max(0.06, (clientX - r.left) / r.width));
+  placeBasket();
+}
+stage.addEventListener('pointermove', e => moveTo(e.clientX));
+stage.addEventListener('pointerdown', e => moveTo(e.clientX));
+window.addEventListener('keydown', e => { keys[e.key] = true; });
+window.addEventListener('keyup', e => { keys[e.key] = false; });
+
+function spawn() {
+  const roll = Math.random();
+  const type = roll < 0.14 ? 'bomb' : (roll < 0.24 ? 'gold' : 'pudding');
+  const el = document.createElement('div');
+  el.className = 'item';
+  el.textContent = type === 'bomb' ? '💣' : (type === 'gold' ? '⭐' : '🍮');
+  const speedBoost = 1 + (60 - timeLeft) / 60 * 0.9; // 越尾越快
+  const item = {
+    el, type,
+    x: 0.07 + Math.random() * 0.86,
+    y: -0.05,
+    speed: (0.22 + Math.random() * 0.16) * speedBoost, // 每秒跌幾多（比例）
+    spin: (Math.random() - 0.5) * 90, rot: 0
+  };
+  stage.appendChild(el);
+  items.push(item);
+}
+
+function pop(x, y, text, color) {
+  const p = document.createElement('div');
+  p.className = 'pop'; p.textContent = text; p.style.color = color;
+  p.style.left = (x * 100) + '%'; p.style.top = (y * 100) + '%';
+  stage.appendChild(p);
+  setTimeout(() => p.remove(), 820);
+}
+
+function catchItem(item) {
+  if (item.type === 'bomb') {
+    score = Math.max(0, score - 20); combo = 0;
+    pop(item.x, 0.86, '💥 −20', '#d33');
+    basket.style.transform = 'translateX(-50%) scale(1.25) rotate(-8deg)';
+  } else {
+    combo++;
+    const base = item.type === 'gold' ? 30 : 10;
+    const bonus = Math.floor(combo / 5) * 5;
+    score += base + bonus;
+    pop(item.x, 0.86, '+' + (base + bonus) + (combo >= 5 ? ' 🔥' : ''), item.type === 'gold' ? '#e8940a' : '#7a4a16');
+    basket.style.transform = 'translateX(-50%) scale(1.15)';
+  }
+  setTimeout(() => basket.style.transform = 'translateX(-50%)', 110);
+  scoreEl.textContent = score;
+  comboEl.textContent = 'x' + combo;
+}
+
+function frame(ts) {
+  if (!playing) return;
+  const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0);
+  lastTs = ts;
+
+  if (keys['ArrowLeft']) basketX = Math.max(0.06, basketX - dt * 1.1);
+  if (keys['ArrowRight']) basketX = Math.min(0.94, basketX + dt * 1.1);
+  placeBasket();
+
+  clockTimer += dt;
+  if (clockTimer >= 1) {
+    clockTimer -= 1; timeLeft--;
+    timeEl.textContent = Math.max(0, timeLeft);
+    if (timeLeft <= 0) return endGame();
+  }
+
+  spawnTimer -= dt;
+  if (spawnTimer <= 0) {
+    spawn();
+    spawnTimer = Math.max(0.34, 0.78 - (60 - timeLeft) * 0.007);
+  }
+
+  const basketY = 0.90;
+  items = items.filter(item => {
+    item.y += item.speed * dt;
+    item.rot += item.spin * dt;
+    item.el.style.left = (item.x * 100) + '%';
+    item.el.style.top = (item.y * 100) + '%';
+    item.el.style.transform = `translate(-50%,-50%) rotate(${item.rot}deg)`;
+
+    if (item.y >= basketY - 0.03 && item.y <= basketY + 0.05 && Math.abs(item.x - basketX) < 0.105) {
+      catchItem(item); item.el.remove(); return false;
+    }
+    if (item.y > 1.04) {
+      if (item.type !== 'bomb') { combo = 0; comboEl.textContent = 'x0'; }
+      item.el.remove(); return false;
+    }
+    return true;
+  });
+
+  requestAnimationFrame(frame);
+}
+
+function startGame() {
+  items.forEach(i => i.el.remove()); items = [];
+  score = 0; combo = 0; timeLeft = 60; spawnTimer = 0; clockTimer = 0;
+  scoreEl.textContent = 0; comboEl.textContent = 'x0'; timeEl.textContent = 60;
+  overlay.style.display = 'none';
+  playing = true; lastTs = performance.now();
+  requestAnimationFrame(frame);
+}
+
+function endGame() {
+  playing = false;
+  items.forEach(i => i.el.remove()); items = [];
+  const isBest = score > best;
+  if (isBest) { best = score; localStorage.setItem('pudding-best', best); bestEl.textContent = best; }
+  const grade = score >= 450 ? '布甸大師！🏆' : score >= 300 ? '好犀利！🎉' : score >= 180 ? '唔錯喎！👏' : '再接再厲！💪';
+  document.getElementById('ovTitle').textContent = grade;
+  document.getElementById('ovText').innerHTML =
+    `你今次得到 <b>${score}</b> 分` + (isBest ? '，新紀錄！🎊' : `，最高分係 ${best} 分`) + '<br>再嚟一局挑戰下？';
+  document.getElementById('startBtn').textContent = '再玩一次';
+  overlay.style.display = 'flex';
+}
+
+document.getElementById('startBtn').addEventListener('click', startGame);
+</script>
+</body>
+</html>
