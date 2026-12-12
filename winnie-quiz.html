@@ -90,7 +90,7 @@ const lockEl=document.getElementById('lock'),pinDots=document.getElementById('pi
 const pad=document.getElementById('numpad');
 async function pinOk(v){
  const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v));
- return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')==='98a3ab7c340e8a033e7b37b6ef9428751581760af67bbab2b9e05d4964a8874a';
+ return [...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')==='09a48b6c47e60775d5efd8771cd0d5644b10e19b0ee42ca974ca475a3a070495';
 }
 function unlock(){
  lockEl.style.display='none';
