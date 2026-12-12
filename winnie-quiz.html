@@ -33,7 +33,7 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 <p class="sub">題目嚟自 Winnie Lee 嘅 Facebook，10 條入面一半係圖片題；每次抽 10 條（5 條圖片＋5 條文字）！</p>
 <div class="card">
 <div id="scene"></div>
-<img id="photo" src="winnie-img/eason.svg" alt="Frankie" style="display:none">
+<img id="photo" src="winnie-img/flower.svg" alt="Frankie" style="display:none">
 <div id="progress"></div>
 <div id="question">揀一局嚟玩啦！</div>
 <div id="options"></div>
@@ -49,7 +49,7 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 
 </div>
 <script>
-const BANK=[{"q": "睇下呢幅圖，Winnie 話過幾日要去聽邊個唱歌？", "o": ["陳奕迅", "張學友", "林俊傑", "周杰倫"], "a": 0, "img": true, "src": "winnie-img/eason.svg", "emoji": "🎤"}, {"q": "睇下呢幅圖，Winnie 話將軍澳今朝凍到點？", "o": ["狗都即刻著衫", "要開暖爐", "落雪", "結冰"], "a": 0, "img": true, "src": "winnie-img/dog.svg", "emoji": "🐶"}, {"q": "睇下呢幅圖，Winnie 救返邊棵垂死嘅植物？", "o": ["藍雪", "玫瑰", "蘭花", "向日葵"], "a": 0, "img": true, "src": "winnie-img/plant.svg", "emoji": "🪴"}, {"q": "睇下呢幅圖，Winnie 話邊度係小朋友蘭桂坊？", "o": ["將軍澳海濱", "尖沙咀海旁", "西九文化區", "中環摩天輪"], "a": 0, "img": true, "src": "winnie-img/halloween.svg", "emoji": "🎃"}, {"q": "睇下呢幅圖，陪伴 Winnie 同 Frankie 多年嘅貓叫咩名？", "o": ["八八", "咪咪", "波波", "老虎"], "a": 0, "img": true, "src": "winnie-img/cat.svg", "emoji": "🐱"}, {"q": "Winnie 嘅生日係幾時？", "o": ["7月9日", "7月19日", "9月7日", "12月9日"], "a": 0, "img": false, "emoji": "🎂🎉"}, {"q": "Winnie 嘅老公係邊個？", "o": ["Frankie Cheung", "Durian", "David", "Peter Chan"], "a": 0, "img": false, "emoji": "💍❤️"}, {"q": "Winnie 以前喺邊間公司做嘢？", "o": ["DuPont", "HSBC", "Cathay Pacific", "MTR"], "a": 0, "img": false, "emoji": "💼🏢"}, {"q": "Winnie 話自己開車嘅次數唔知有無幾多次？", "o": ["20次", "5次", "50次", "100次"], "a": 0, "img": false, "emoji": "🚗🔢"}, {"q": "Winnie 種咗幾個月嘅瓜畀咩吹散晒？", "o": ["季候風", "颱風", "暴雨", "寒流"], "a": 0, "img": false, "emoji": "🍈💨"}];
+const BANK=[{"q": "睇下呢張 Winnie 嘅 Facebook 相，相入面係咩花？", "o": ["百萬小鈴", "玫瑰", "向日葵", "蘭花"], "a": 0, "img": true, "src": "winnie-img/flower.svg", "emoji": "🌸"}, {"q": "睇下呢張 Winnie 嘅 Facebook 相，Winnie 話將軍澳今朝凍到點？", "o": ["狗都即刻著衫", "要開暖爐", "落雪", "結冰"], "a": 0, "img": true, "src": "winnie-img/dog.svg", "emoji": "🐶"}, {"q": "睇下呢張 Winnie 嘅 Facebook 相，Winnie 救返邊棵垂死嘅植物？", "o": ["藍雪", "玫瑰", "蘭花", "向日葵"], "a": 0, "img": true, "src": "winnie-img/plant.svg", "emoji": "🪴"}, {"q": "睇下呢張 Winnie 嘅 Facebook 相，Winnie 話邊度係小朋友蘭桂坊？", "o": ["將軍澳海濱", "尖沙咀海旁", "西九文化區", "中環摩天輪"], "a": 0, "img": true, "src": "winnie-img/halloween.svg", "emoji": "🎃"}, {"q": "睇下呢張 Winnie 嘅 Facebook 相，陪伴 Winnie 同 Frankie 多年嘅貓叫咩名？", "o": ["八八", "咪咪", "波波", "老虎"], "a": 0, "img": true, "src": "winnie-img/cat.svg", "emoji": "🐱"}, {"q": "Winnie 嘅生日係幾時？", "o": ["7月9日", "7月19日", "9月7日", "12月9日"], "a": 0, "img": false, "emoji": "🎂🎉"}, {"q": "Winnie 嘅老公係邊個？", "o": ["Frankie Cheung", "Durian", "David", "Peter Chan"], "a": 0, "img": false, "emoji": "💍❤️"}, {"q": "Winnie 以前喺邊間公司做嘢？", "o": ["DuPont", "HSBC", "Cathay Pacific", "MTR"], "a": 0, "img": false, "emoji": "💼🏢"}, {"q": "Winnie 話自己開車嘅次數唔知有無幾多次？", "o": ["20次", "5次", "50次", "100次"], "a": 0, "img": false, "emoji": "🚗🔢"}, {"q": "Winnie 種咗幾個月嘅瓜畀咩吹散晒？", "o": ["季候風", "颱風", "暴雨", "寒流"], "a": 0, "img": false, "emoji": "🍈💨"}];
 let deck=[],i=0,score=0;
 const qEl=document.getElementById('question'),oEl=document.getElementById('options'),
 fEl=document.getElementById('feedback'),pEl=document.getElementById('progress'),
