@@ -27,11 +27,25 @@ h1{font-size:clamp(24px,6vw,34px);margin-bottom:6px;text-align:center}
 #board tr.me{background:#fef9c3;font-weight:800}
 #nameRow{display:none;margin-top:12px;gap:8px;justify-content:center}
 #playerName{font:inherit;padding:11px 14px;border:2px solid #93c5fd;border-radius:999px;width:55%;text-align:center}
+#lock{text-align:center}
+#pinDots{font-size:34px;letter-spacing:14px;min-height:48px;margin:10px 0}
+#numpad{display:grid;grid-template-columns:repeat(3,76px);gap:10px;justify-content:center;margin:12px auto}
+#numpad button{font:inherit;font-size:24px;font-weight:800;padding:16px 0;border:2px solid #93c5fd;border-radius:16px;background:#fff;color:#1e3a8a;cursor:pointer}
+#numpad button:active{transform:scale(.95);background:#dbeafe}
+#lockMsg{min-height:24px;font-weight:700;color:#dc2626}
+#game{display:none}
 #score{margin-top:14px;font-size:15px;color:#1d4ed8}
 </style></head><body>
 <h1>🧠 Winnie Lee 問答大挑戰</h1>
 <p class="sub">題目嚟自 Winnie Lee 嘅 Facebook，10 條入面一半係圖片題；每次抽 10 條（5 條圖片＋5 條文字）！</p>
 <div class="card">
+<div id="lock">
+<div style="font-size:56px">🔐</div>
+<div id="question2" style="font-size:20px;font-weight:800">輸入密碼先可以玩</div>
+<div id="pinDots">○○</div>
+<div id="numpad"></div>
+<div id="lockMsg"></div>
+</div>
 <div id="scene"></div>
 <img id="photo" src="winnie-img/flower.svg" alt="Frankie" style="display:none">
 <div id="progress"></div>
@@ -70,6 +84,38 @@ function renderBoard(highlight,globalRows){
  document.getElementById('boardList').innerHTML=html+'</table>';
 }
 renderBoard();
+let pin='';
+const lockEl=document.getElementById('lock'),pinDots=document.getElementById('pinDots'),lockMsg=document.getElementById('lockMsg');
+['board','modes','nameRow','question','progress','options','feedback','score','scene'].forEach(id=>document.getElementById(id).style.display='none');
+const pad=document.getElementById('numpad');
+['1','2','3','4','5','6','7','8','9','C','0','⌫'].forEach(k=>{
+ const b=document.createElement('button');b.textContent=k;
+ b.onclick=()=>{
+  if(k==='C')pin='';
+  else if(k==='⌫')pin=pin.slice(0,-1);
+  else if(pin.length<2)pin+=k;
+  pinDots.textContent='●'.repeat(pin.length)+'○'.repeat(2-pin.length);
+  lockMsg.textContent='';
+  if(pin.length===2){
+   if(pin==='79'){
+    lockEl.style.display='none';
+    document.getElementById('board').style.display='block';
+    document.getElementById('modes').style.display='block';
+    document.getElementById('nameRow').style.display='flex';
+    document.getElementById('question').style.display='block';
+    document.getElementById('progress').style.display='block';
+    document.getElementById('options').style.display='block';
+    document.getElementById('feedback').style.display='block';
+    document.getElementById('score').style.display='block';
+    document.getElementById('scene').style.display='block';
+   }else{
+    lockMsg.textContent='❌ 密碼唔啱，再試下';
+    setTimeout(()=>{pin='';pinDots.textContent='○○';},500);
+   }
+  }
+ };
+ pad.appendChild(b);
+});
 const BOARD_API='https://api.restful-api.dev/objects/ff808181a2289a8e01a268b39a535102';
 async function fetchGlobalRows(){
  const r=await fetch(BOARD_API+'?t='+Date.now());
