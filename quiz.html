@@ -100,7 +100,7 @@ function start(){
  const nameEl=document.getElementById('playerName');
  playerName=nameEl.value.trim().slice(0,20);
  if(!playerName){alert('入咗你個名先啦，唔入名唔畀玩㗎！');nameEl.focus();return;}
- document.getElementById('nameRow').style.display='none';deck=shuffle([...shuffle(BANK.filter(x=>x.img)).slice(0,5),...shuffle(BANK.filter(x=>!x.img)).slice(0,5)]);i=0;score=0;modes.style.display='none';show();}
+ document.getElementById('nameRow').style.display='none';document.getElementById('board').style.display='none';deck=shuffle([...shuffle(BANK.filter(x=>x.img)).slice(0,5),...shuffle(BANK.filter(x=>!x.img)).slice(0,5)]);i=0;score=0;modes.style.display='none';show();}
 function show(){
  const item=deck[i];
  if(item.img)photo.src=item.src||PROFILE_SRC;photo.style.display=item.img?'block':'none';document.getElementById('scene').textContent=item.emoji||'❓';document.getElementById('scene').style.display=item.img?'none':'block';
@@ -129,7 +129,7 @@ nBtn.onclick=()=>{
   const pct=score/(deck.length*10)*100;
   qEl.textContent=pct===100?'🏆 全對！你係我肚入面條蟲？':pct>=80?'🎉 嘩，你真係好了解我！':pct>=60?'👏 都幾了解我喎，唔錯！':pct>=40?'😅 其實你都唔係咁了解我…':'🙈 其實你都唔係咁了解我，係咪啱啱先識？';
   sEl.textContent='最終分數：'+score+' / '+(deck.length*10)+' 分';
-  nBtn.style.display='none';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
+  nBtn.style.display='none';document.getElementById('board').style.display='block';saveScore();document.getElementById('nameRow').style.display='flex';modes.innerHTML='<button class="btn" onclick="start()">再玩一次（再抽 10 題）</button>';modes.style.display='block';
  }
 };
 </script></body></html>
